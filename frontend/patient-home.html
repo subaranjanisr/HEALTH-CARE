@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Care Patient Dashboard">
+    <title>Patient Dashboard - Smart Care</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Dashboard Specific Styles */
+        body {
+            background-color: var(--neutral-50);
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--white);
+            border-right: 1px solid var(--neutral-200);
+            padding: var(--space-6);
+            position: fixed;
+            width: 280px;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-8);
+            padding-bottom: var(--space-4);
+            border-bottom: 1px solid var(--neutral-100);
+        }
+
+        .sidebar-logo {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-md);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            color: var(--neutral-600);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-2);
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-blue);
+        }
+
+        .nav-item:hover:not(.active) {
+            background: var(--neutral-100);
+            color: var(--neutral-900);
+        }
+
+        /* Main Content */
+        .main-content {
+            grid-column: 2;
+            padding: var(--space-8);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--neutral-200);
+            transition: all var(--transition-base);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-blue-light);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .card-title {
+            font-size: var(--text-lg);
+            font-weight: 700;
+            color: var(--neutral-800);
+            font-family: var(--font-display);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .icon-blue {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-blue);
+        }
+
+        .icon-green {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+
+        .icon-orange {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--warning-orange);
+        }
+
+        .stat-value {
+            font-size: var(--text-4xl);
+            font-weight: 800;
+            color: var(--neutral-900);
+            font-family: var(--font-display);
+            margin-bottom: var(--space-2);
+        }
+
+        .stat-label {
+            color: var(--neutral-500);
+            font-size: var(--text-sm);
+        }
+
+        /* Active Token Card */
+        .token-card {
+            background: var(--gradient-primary);
+            color: var(--white);
+            grid-column: span 1;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .token-card .card-title,
+        .token-card .stat-value,
+        .token-card .stat-label {
+            color: var(--white);
+        }
+
+        .token-card .stat-value {
+            font-size: 3.5rem;
+        }
+
+        .token-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Appointments List */
+        .appointments-list {
+            grid-column: span 2;
+        }
+
+        .appointment-item {
+            display: flex;
+            align-items: center;
+            padding: var(--space-4);
+            border-bottom: 1px solid var(--neutral-100);
+            gap: var(--space-4);
+        }
+
+        .appointment-item:last-child {
+            border-bottom: none;
+        }
+
+        .date-box {
+            background: var(--neutral-100);
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            min-width: 70px;
+        }
+
+        .date-day {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            display: block;
+        }
+
+        .date-month {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--neutral-500);
+            font-weight: 600;
+        }
+
+        .doc-info h4 {
+            font-size: var(--text-base);
+            margin-bottom: 2px;
+        }
+
+        .doc-info p {
+            font-size: var(--text-sm);
+            color: var(--neutral-500);
+            margin-bottom: 0;
+        }
+
+        .status-badge {
+            margin-left: auto;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-upcoming {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-blue);
+        }
+
+        .status-completed {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-4);
+            margin-bottom: var(--space-8);
+        }
+
+        .action-btn {
+            background: var(--white);
+            padding: var(--space-6);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--neutral-200);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-3);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-blue);
+        }
+
+        .action-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--neutral-50);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+            transition: all var(--transition-base);
+        }
+
+        .action-btn:hover .action-icon {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .action-label {
+            font-weight: 600;
+            color: var(--neutral-700);
+            font-size: var(--text-sm);
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                grid-column: 1;
+                padding: var(--space-4);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .appointments-list {
+                grid-column: span 1;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo"></div>
+                <h3>Smart Care</h3>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item active">
+                    <span>🏠</span> Dashboard
+                </div>
+                <div class="nav-item" onclick="window.location.href='doctor-suggestion.html'">
+                    <span>📅</span> Appointments
+                </div>
+                <div class="nav-item">
+                    <span>💬</span> Messages
+                </div>
+
+                <div class="nav-item" style="margin-top: auto; color: var(--danger-red);" onclick="logout()">
+                    <span>🚪</span> Logout
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="top-bar">
+                <div>
+                    <h1 style="margin-bottom: 0.5rem;">Welcome back, <span class="gradient-text">Alex</span></h1>
+                    <p style="color: var(--neutral-500); margin: 0;">Here's your health overview for today.</p>
+                </div>
+                <div class="user-profile">
+                    <button class="btn btn-outline"
+                        style="border-radius: 50%; width: 40px; height: 40px; padding: 0;">🔔</button>
+                    <div class="user-avatar">A</div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="dashboard-grid">
+                <!-- Active Token -->
+                <div class="card token-card" onclick="window.location.href='digital-token.html'">
+                    <div class="card-header">
+                        <span class="card-title">Live Token</span>
+                        <span class="token-badge">General OPD</span>
+                    </div>
+                    <div class="stat-value">#42</div>
+                    <div class="stat-label">Your estimated wait time: <span style="font-weight: 700;">15 mins</span>
+                    </div>
+                    <div style="margin-top: var(--space-4);">
+                        <div style="height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px;">
+                            <div style="width: 70%; height: 100%; background: #fff; border-radius: 2px;"></div>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-top: 4px; opacity: 0.8;">
+                            <span>Current: #35</span>
+                            <span>You: #42</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Appointment -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Next Visit</span>
+                        <div class="card-icon icon-blue">📅</div>
+                    </div>
+                    <div class="stat-value" style="font-size: 2rem;">Tomorrow</div>
+                    <div class="stat-label">10:30 AM • Dr. Sarah Smith</div>
+                    <button class="btn btn-outline" style="width: 100%; margin-top: var(--space-4); padding: 8px;"
+                        onclick="window.location.href='doctor-suggestion.html'">View Details</button>
+                </div>
+
+
+            </div>
+
+            <!-- Smart Hospital & Doctor Suggestion Section -->
+            <div id="doctor-suggestion-flow" style="margin-top: var(--space-8);">
+                <h3 style="margin-bottom: var(--space-4);">Suggesting a Doctor</h3>
+
+                <div class="card"
+                    style="padding: var(--space-8); border: 2px solid var(--primary-blue-light); background: linear-gradient(145deg, #ffffff 0%, #f8faff 100%);">
+                    <!-- Step 1: Symptom Entry -->
+                    <div id="suggestion-step-1">
+                        <h4
+                            style="font-family: var(--font-display); font-size: 1.25rem; margin-bottom: var(--space-4);">
+                            How are you feeling today?</h4>
+                        <div style="position: relative;">
+                            <textarea id="symptom-entry"
+                                placeholder="Describe your symptoms (e.g., severe headache and fever for 2 days...)"
+                                style="width: 100%; height: 120px; padding: var(--space-4); border: 1px solid var(--neutral-200); border-radius: var(--radius-lg); font-family: inherit; resize: none; font-size: 1rem; transition: border-color var(--transition-fast);"></textarea>
+                            <button class="btn btn-primary" onclick="analyzeSymptoms()"
+                                style="position: absolute; bottom: 15px; right: 15px; padding: 8px 20px;">Analyze
+                                Symptoms</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: AI Analysis & Hospital Suggestion -->
+                    <div id="suggestion-step-2" style="display: none;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-6); padding-bottom: var(--space-4); border-bottom: 1px solid var(--neutral-100);">
+                            <div>
+                                <h4 style="margin: 0; color: var(--primary-blue);">Analysis Result</h4>
+                                <div id="ai-specialty" style="font-weight: 700; font-size: 1.1rem; margin-top: 4px;">
+                                    General Physician</div>
+                            </div>
+                            <div id="ai-risk-level" class="badge badge-warning"
+                                style="font-size: 0.9rem; padding: 6px 14px;">Moderate Risk</div>
+                        </div>
+
+                        <h5 style="margin-bottom: var(--space-4); color: var(--neutral-600);">Recommended Hospitals
+                            Nearby</h5>
+                        <div id="hospital-grid"
+                            style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+                            <!-- Hospital Card 1 -->
+                            <div class="card hospital-card" onclick="selectHospital('City Central Hospital')"
+                                style="cursor: pointer; padding: var(--space-4); border-color: var(--neutral-200);">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 700;">City Central Hospital</span>
+                                    <span style="color: var(--primary-blue); font-size: 0.8rem; font-weight: 600;">1.2
+                                        km</span>
+                                </div>
+                                <p style="font-size: 0.8rem; color: var(--neutral-500); margin-bottom: 12px;">
+                                    Departments: General, Cardiology, Ortho</p>
+                                <div style="display: flex; gap: 8px;">
+                                    <span
+                                        style="background: rgba(16, 185, 129, 0.1); color: var(--success-green); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem;">24/7
+                                        Energy</span>
+                                    <span
+                                        style="background: rgba(37, 99, 235, 0.1); color: var(--primary-blue); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem;">High
+                                        Rated</span>
+                                </div>
+                            </div>
+                            <!-- Hospital Card 2 -->
+                            <div class="card hospital-card" onclick="selectHospital('St. Mary Medical Center')"
+                                style="cursor: pointer; padding: var(--space-4); border-color: var(--neutral-200);">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 700;">St. Mary Medical Center</span>
+                                    <span style="color: var(--primary-blue); font-size: 0.8rem; font-weight: 600;">2.5
+                                        km</span>
+                                </div>
+                                <p style="font-size: 0.8rem; color: var(--neutral-500); margin-bottom: 12px;">
+                                    Departments: General, Pediatrics, Neuro</p>
+                                <div style="display: flex; gap: 8px;">
+                                    <span
+                                        style="background: rgba(16, 185, 129, 0.1); color: var(--success-green); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem;">Emergency
+                                        Ready</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Doctor Selection -->
+                    <div id="suggestion-step-3" style="display: none;">
+                        <button class="btn btn-outline btn-sm" onclick="backToHospitals()"
+                            style="margin-bottom: var(--space-4);">← Back to Hospitals</button>
+                        <h4 id="selected-hospital-name"
+                            style="margin-bottom: var(--space-1); color: var(--primary-blue);">City Central Hospital
+                        </h4>
+                        <p style="color: var(--neutral-500); font-size: 0.9rem; margin-bottom: var(--space-6);">
+                            Available specialists for your condition</p>
+
+                        <div id="doctor-list" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                            <!-- Doctor Row 1 -->
+                            <div class="card doctor-row" onclick="selectDoctor('Dr. Sarah Smith')"
+                                style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4); cursor: pointer; border-color: var(--neutral-200);">
+                                <div>
+                                    <div style="font-weight: 700; font-size: 1rem;">Dr. Sarah Smith</div>
+                                    <div style="font-size: 0.85rem; color: var(--neutral-500);">General Physician • 12
+                                        years exp.</div>
+                                    <div
+                                        style="margin-top: 6px; font-size: 0.8rem; color: var(--success-green); font-weight: 600;">
+                                        Available Now • Queue: 3 Patients</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 0.8rem; color: var(--neutral-500);">Next Slot</div>
+                                    <div style="font-weight: 700; color: var(--primary-blue);">11:45 AM</div>
+                                </div>
+                            </div>
+                            <!-- Doctor Row 2 -->
+                            <div class="card doctor-row" onclick="selectDoctor('Dr. James Wilson')"
+                                style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4); cursor: pointer; border-color: var(--neutral-200);">
+                                <div>
+                                    <div style="font-weight: 700; font-size: 1rem;">Dr. James Wilson</div>
+                                    <div style="font-size: 0.85rem; color: var(--neutral-500);">General Physician • 8
+                                        years exp.</div>
+                                    <div
+                                        style="margin-top: 6px; font-size: 0.8rem; color: var(--warning-orange); font-weight: 600;">
+                                        Available from 02:00 PM</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 0.8rem; color: var(--neutral-500);">Est. Wait</div>
+                                    <div style="font-weight: 700; color: var(--primary-blue);">0 min</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Token Confirmation -->
+                    <div id="suggestion-step-4" style="display: none; text-align: center; padding: var(--space-4) 0;">
+                        <div
+                            style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-6);">
+                            <span style="font-size: 2.5rem; color: var(--success-green);">✓</span>
+                        </div>
+                        <h3 style="margin-bottom: var(--space-2);">Token Generated Successfully!</h3>
+                        <p style="color: var(--neutral-500); margin-bottom: var(--space-6);">Your digital OPD token for
+                            <span id="final-doctor-name" style="font-weight: 700; color: var(--neutral-900);">Dr. Sarah
+                                Smith</span> is ready.
+                        </p>
+
+                        <div
+                            style="background: var(--white); border: 2px dashed var(--primary-blue); border-radius: var(--radius-lg); padding: var(--space-6); display: inline-block; min-width: 250px;">
+                            <div
+                                style="font-size: 0.9rem; color: var(--neutral-500); text-transform: uppercase; letter-spacing: 1px;">
+                                OPD Token</div>
+                            <div style="font-size: 3rem; font-weight: 800; color: var(--primary-blue); margin: 8px 0;">
+                                #A-045</div>
+                            <div style="font-size: 0.9rem; color: var(--neutral-900); font-weight: 600;">Est. Wait:
+                                <span style="color: var(--primary-blue);">25 mins</span>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: var(--space-8);">
+                            <button class="btn btn-primary" onclick="window.location.href='digital-token.html'">Track
+                                Live Status</button>
+                            <button class="btn btn-outline" onclick="resetFlow()"
+                                style="margin-left: var(--space-2);">New Consultation</button>
+                        </div>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="suggestion-loading" style="display: none; text-align: center; padding: var(--space-8) 0;">
+                        <div class="typing-indicator" style="justify-content: center; margin-bottom: var(--space-4);">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <p id="loading-text" style="color: var(--neutral-500);">AI is analyzing your symptoms...</p>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function analyzeSymptoms() {
+                    const symptoms = document.getElementById('symptom-entry').value;
+                    if (!symptoms.trim()) {
+                        alert('Please describe your symptoms first.');
+                        return;
+                    }
+
+                    document.getElementById('suggestion-step-1').style.display = 'none';
+                    document.getElementById('suggestion-loading').style.display = 'block';
+
+                    setTimeout(() => {
+                        document.getElementById('suggestion-loading').style.display = 'none';
+                        document.getElementById('suggestion-step-2').style.display = 'block';
+                    }, 1500);
+                }
+
+                function selectHospital(name) {
+                    document.getElementById('suggestion-step-2').style.display = 'none';
+                    document.getElementById('suggestion-loading').style.display = 'block';
+                    document.getElementById('loading-text').innerText = 'Fetching available specialists...';
+
+                    setTimeout(() => {
+                        document.getElementById('suggestion-loading').style.display = 'none';
+                        document.getElementById('suggestion-step-3').style.display = 'block';
+                        document.getElementById('selected-hospital-name').innerText = name;
+                    }, 1000);
+                }
+
+                function backToHospitals() {
+                    document.getElementById('suggestion-step-3').style.display = 'none';
+                    document.getElementById('suggestion-step-2').style.display = 'block';
+                }
+
+                function selectDoctor(name) {
+                    document.getElementById('suggestion-step-3').style.display = 'none';
+                    document.getElementById('suggestion-loading').style.display = 'block';
+                    document.getElementById('loading-text').innerText = 'Generating your digital token...';
+
+                    setTimeout(() => {
+                        document.getElementById('suggestion-loading').style.display = 'none';
+                        document.getElementById('suggestion-step-4').style.display = 'block';
+                        document.getElementById('final-doctor-name').innerText = name;
+                    }, 1200);
+                }
+
+                function resetFlow() {
+                    document.getElementById('suggestion-step-4').style.display = 'none';
+                    document.getElementById('suggestion-step-1').style.display = 'block';
+                    document.getElementById('symptom-entry').value = '';
+                    document.getElementById('loading-text').innerText = 'AI is analyzing your symptoms...';
+                }
+            </script>
+            </style>
+
+            <div class="dashboard-grid" style="margin-top: var(--space-8);">
+                <!-- Messages from Doctor Section -->
+                <div class="card appointments-list">
+                    <div class="card-header">
+                        <span class="card-title">Messages from Doctor</span>
+                        <a href="#" style="font-size: 0.875rem; font-weight: 600;">View All</a>
+                    </div>
+
+                    <div id="doctor-messages-container">
+
+                        <div class="appointment-item" style="cursor: pointer;">
+                            <div class="user-avatar"
+                                style="width: 40px; height: 40px; background: var(--gradient-primary); font-size: 1rem;">
+                                S
+                            </div>
+                            <div class="doc-info">
+                                <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                    Dr. Sarah Smith
+                                    <span style="font-size: 0.75rem; font-weight: 400; color: var(--neutral-400);">10:15
+                                        AM</span>
+                                </h4>
+                                <p style="color: var(--neutral-600); font-weight: 500;">Please bring your previous blood
+                                    report for the appointment tomorrow.</p>
+                            </div>
+                        </div>
+
+                        <div class="appointment-item" style="cursor: pointer;">
+                            <div class="user-avatar"
+                                style="width: 40px; height: 40px; background: var(--gradient-secondary); font-size: 1rem;">
+                                J
+                            </div>
+                            <div class="doc-info">
+                                <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                    Dr. James Wilson
+                                    <span
+                                        style="font-size: 0.75rem; font-weight: 400; color: var(--neutral-400);">Yesterday</span>
+                                </h4>
+                                <p style="color: var(--neutral-600);">Your cardiology report has been analyzed.
+                                    Everything
+                                    looks normal.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Appointments -->
+                <div class="card appointments-list">
+                    <div class="card-header">
+                        <span class="card-title">Upcoming Appointments</span>
+                        <a href="#" style="font-size: 0.875rem; font-weight: 600;">View All</a>
+                    </div>
+
+                    <div class="appointment-item">
+                        <div class="date-box">
+                            <span class="date-day">31</span>
+                            <span class="date-month">Jan</span>
+                        </div>
+                        <div class="doc-info">
+                            <h4>Dr. Sarah Smith</h4>
+                            <p>General Consultation • 10:30 AM</p>
+                        </div>
+                        <span class="status-badge status-upcoming">Confirmed</span>
+                    </div>
+
+                    <div class="appointment-item">
+                        <div class="date-box">
+                            <span class="date-day">05</span>
+                            <span class="date-month">Feb</span>
+                        </div>
+                        <div class="doc-info">
+                            <h4>Dr. James Wilson</h4>
+                            <p>Cardiology Follow-up • 02:00 PM</p>
+                        </div>
+                        <span class="status-badge status-upcoming">Pending</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        window.addEventListener('load', () => {
+            const userEmail = localStorage.getItem('smartcare_user_email');
+            if (userEmail) {
+                console.log('Logged in as ' + userEmail);
+            }
+            loadNotifications();
+            // Poll for new notifications every 5 seconds for demo purposes
+            setInterval(loadNotifications, 5000);
+        });
+
+        function loadNotifications() {
+            const notifications = JSON.parse(localStorage.getItem('smartcare_notifications') || '[]');
+            const container = document.getElementById('doctor-messages-container');
+            if (!container) return;
+
+            // Clear dynamic notifications (leave the static demo ones if we want, or clear all)
+            // For this demo, let's just prepend new ones if they aren't already there
+            const existingIds = Array.from(container.querySelectorAll('[data-notification-id]')).map(el => el.dataset.notificationId);
+
+            notifications.forEach(notif => {
+                if (!existingIds.includes(notif.id.toString())) {
+                    const messageEl = document.createElement('div');
+                    messageEl.className = 'appointment-item';
+                    messageEl.style.cursor = 'pointer';
+                    messageEl.dataset.notificationId = notif.id;
+                    messageEl.innerHTML = `
+                        <div class="user-avatar" style="width: 40px; height: 40px; background: var(--gradient-primary); font-size: 1rem;">
+                            ${notif.doctor.charAt(0)}
+                        </div>
+                        <div class="doc-info">
+                            <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                ${notif.doctor}
+                                <span style="font-size: 0.75rem; font-weight: 400; color: var(--neutral-400);">${notif.time}</span>
+                            </h4>
+                            <p style="color: var(--primary-blue); font-weight: 600;">Status Update: ${notif.status}</p>
+                            <p style="color: var(--neutral-600); font-size: 0.85rem;">The doctor is now ${notif.status.toLowerCase()}. Your expected wait time may be adjusted.</p>
+                        </div>
+                    `;
+                    container.prepend(messageEl);
+
+                    // Show a toast or badge if it's new
+                    if (existingIds.length > 0) {
+                        showNotificationToast(`${notif.doctor} is now ${notif.status}`);
+                    }
+                }
+            });
+        }
+
+        function showNotificationToast(text) {
+            const toast = document.createElement('div');
+            toast.style.position = 'fixed';
+            toast.style.bottom = '20px';
+            toast.style.right = '20px';
+            toast.style.background = 'var(--primary-blue)';
+            toast.style.color = 'white';
+            toast.style.padding = '12px 24px';
+            toast.style.borderRadius = 'var(--radius-md)';
+            toast.style.boxShadow = 'var(--shadow-lg)';
+            toast.style.zIndex = '1000';
+            toast.style.animation = 'slideIn 0.3s ease-out';
+            toast.innerText = text;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('smartcare_user_email');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+    <style>
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+            }
+
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(100%);
+            }
+        }
+    </style>
+</body>
+
+</html>
